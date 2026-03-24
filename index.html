@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Ethiopia</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { background-color: #4a148c; color: white; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
+        .header { background: #6a1b9a; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; background: white; padding: 15px; border-radius: 15px; }
+        .cell { background: #f3e5f5; color: #4a148c; height: 50px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 5px; border: 1px solid #ddd; }
+        .btn { background: #ff9800; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 30px; margin-top: 20px; cursor: pointer; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>BINGO ETHIOPIA</h2>
+        <p>Wallet Balance: <span id="balance">10.00</span> ETB</p>
+    </div>
+    <div class="bingo-grid" id="grid">
+        <div class="cell">B</div><div class="cell">I</div><div class="cell">N</div><div class="cell">G</div><div class="cell">O</div>
+    </div>
+    <button class="btn" onclick="startGame()">PLAY ROUND (5 ETB)</button>
+
+    <script>
+        // Let Telegram know the app is ready
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        
+        function startGame() {
+            tg.MainButton.setText("GAME STARTING...").show();
+        }
+    </script>
+</body>
+</html>
