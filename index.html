@@ -1,36 +1,68 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bingo Ethiopia</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bingo Pro Ethiopia</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        body { background-color: #4a148c; color: white; font-family: sans-serif; text-align: center; margin: 0; padding: 20px; }
-        .header { background: #6a1b9a; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
-        .bingo-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; background: white; padding: 15px; border-radius: 15px; }
-        .cell { background: #f3e5f5; color: #4a148c; height: 50px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 5px; border: 1px solid #ddd; }
-        .btn { background: #ff9800; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 30px; margin-top: 20px; cursor: pointer; width: 100%; }
+        body { background: #2d0a4e; color: white; font-family: 'Segoe UI', sans-serif; text-align: center; margin: 0; }
+        .card-selector { display: flex; justify-content: center; gap: 10px; padding: 20px; }
+        .card-num { width: 60px; height: 60px; background: #4a148c; border: 2px solid #7b1fa2; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
+        .card-num.selected { background: #ff9800; border-color: white; }
+        .bingo-card { background: white; color: #333; margin: 10px auto; padding: 10px; border-radius: 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; max-width: 300px; }
+        .cell { background: #eee; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: bold; border-radius: 4px; font-size: 14px; }
+        .cell.marked { background: #4caf50 !important; color: white; }
+        .drawn-number { font-size: 48px; color: #ffeb3b; margin: 20px; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h2>BINGO ETHIOPIA</h2>
-        <p>Wallet Balance: <span id="balance">10.00</span> ETB</p>
+    <div id="setup">
+        <h2>Choose Your Cards (Max 3)</h2>
+        <p>1 Card = 5 ETB</p>
+        <div class="card-selector" id="selector">
+            </div>
+        <button onclick="confirmEntry()" style="padding: 15px 40px; border-radius: 25px; background: #4caf50; color: white; border: none; font-weight: bold;">JOIN GAME</button>
     </div>
-    <div class="bingo-grid" id="grid">
-        <div class="cell">B</div><div class="cell">I</div><div class="cell">N</div><div class="cell">G</div><div class="cell">O</div>
+
+    <div id="game-screen" style="display:none;">
+        <div class="drawn-number" id="current-ball">--</div>
+        <div id="my-cards"></div>
     </div>
-    <button class="btn" onclick="startGame()">PLAY ROUND (5 ETB)</button>
 
     <script>
-        // Let Telegram know the app is ready
         const tg = window.Telegram.WebApp;
         tg.expand();
-        
-        function startGame() {
-            tg.MainButton.setText("GAME STARTING...").show();
+        let selectedCards = [];
+
+        // Generate card selection buttons
+        const selector = document.getElementById('selector');
+        for(let i=1; i<=3; i++) { // Simplified for UI, but logic supports 1-400
+            let btn = document.createElement('div');
+            btn.className = 'card-num';
+            btn.innerText = i;
+            btn.onclick = () => {
+                if(selectedCards.includes(i)) {
+                    selectedCards = selectedCards.filter(c => c !== i);
+                    btn.classList.remove('selected');
+                } else if(selectedCards.length < 3) {
+                    selectedCards.push(i);
+                    btn.classList.add('selected');
+                }
+            };
+            selector.appendChild(btn);
         }
+
+        function confirmEntry() {
+            if(selectedCards.length === 0) return alert("Select at least 1 card!");
+            // Send selection to Bot
+            tg.sendData(JSON.stringify({action: "join", cards: selectedCards}));
+            document.getElementById('setup').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'block';
+        }
+
+        // Listen for drawn numbers from the bot
+        tg.onEvent('mainButtonClicked', function(){ /* Handle Bingo click */ });
     </script>
 </body>
 </html>
